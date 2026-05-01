@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NexaVault — Secure Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ── Reset & Variables ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #05050a;
+    --surface: #0d0d18;
+    --surface2: #13131f;
+    --border: rgba(255,255,255,0.07);
+    --border-active: rgba(139,92,246,0.5);
+    --text: #f0f0ff;
+    --muted: rgba(240,240,255,0.4);
+    --accent: #8b5cf6;
+    --accent2: #ec4899;
+    --accent3: #14b8a6;
+    --glow: rgba(139,92,246,0.25);
+    --danger: #ef4444;
+    --success: #10b981;
+    --radius: 16px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Grid Background ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(139,92,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139,92,246,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Pages ── */
+  .page { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .page.active { display: flex; }
+
+  /* ══════════════════════════════════════
+     AUTH PAGE
+  ══════════════════════════════════════ */
+  #auth-page {
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+  }
+
+  /* Floating orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    animation: drift 8s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .orb-1 { width: 500px; height: 500px; background: var(--accent); top: -100px; left: -100px; }
+  .orb-2 { width: 400px; height: 400px; background: var(--accent2); bottom: -80px; right: -80px; animation-delay: -4s; }
+  .orb-3 { width: 300px; height: 300px; background: var(--accent3); top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: -2s; }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(30px, 20px) scale(1.05); }
+  }
+
+  .auth-card {
+    background: rgba(13,13,24,0.85);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 440px;
+    padding: 48px 40px;
+    position: relative;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 40px 80px rgba(0,0,0,0.5);
+    animation: cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .logo-text span { color: var(--accent); }
+
+  .auth-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+  .auth-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  /* Tabs */
+  .auth-tabs {
+    display: flex;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(139,92,246,0.4);
+  }
+
+  /* Form */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .form-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    transition: all 0.2s;
+    outline: none;
+  }
+  .form-input::placeholder { color: rgba(240,240,255,0.2); }
+  .form-input:focus {
+    border-color: var(--accent);
+    background: rgba(139,92,246,0.05);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+  .form-input.error { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    margin-top: 8px;
+    letter-spacing: 0.02em;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(139,92,246,0.5); }
+  .btn-primary:hover::after { background: rgba(255,255,255,0.07); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .alert.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; display: block; }
+  .alert.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; display: block; }
+
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    color: var(--muted); font-size: 12px; margin: 20px 0;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ══════════════════════════════════════
+     DASHBOARD
+  ══════════════════════════════════════ */
+  #dashboard-page {
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .layout { display: flex; flex: 1; }
+
+  .sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+    position: fixed;
+    height: 100vh;
+    z-index: 10;
+  }
+
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 8px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .sidebar-logo .logo-icon { width: 36px; height: 36px; font-size: 18px; border-radius: 10px; }
+  .sidebar-logo .logo-text { font-family: var(--font-display); font-size: 18px; font-weight: 800; }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(139,92,246,0.08); color: var(--text); }
+  .nav-item.active {
+    background: rgba(139,92,246,0.12);
+    color: var(--accent);
+    border-color: rgba(139,92,246,0.2);
+  }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-bottom { margin-top: auto; }
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .user-card:hover { border-color: var(--border-active); }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-email { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .logout-btn {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 16px; padding: 4px; border-radius: 6px; transition: color 0.2s;
+  }
+  .logout-btn:hover { color: var(--danger); }
+
+  /* Main Content */
+  .main { margin-left: 260px; flex: 1; padding: 32px; min-height: 100vh; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .page-sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .stat-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .stat-card:nth-child(2)::before { background: linear-gradient(90deg, var(--accent3), #3b82f6); }
+  .stat-card:nth-child(3)::before { background: linear-gradient(90deg, #f59e0b, var(--accent2)); }
+  .stat-card:hover { border-color: var(--border-active); }
+
+  .stat-icon { font-size: 24px; margin-bottom: 12px; }
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 13px; color: var(--muted); }
+
+  /* Notes Section */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .btn-add {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-add:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(139,92,246,0.4); }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    animation: noteIn 0.3s ease both;
+  }
+  @keyframes noteIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .note-card:hover { border-color: var(--border-active); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+
+  .note-card .note-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .note-card .note-content {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .note-date { font-size: 11px; color: rgba(240,240,255,0.25); margin-top: 12px; }
+  .note-actions {
+    position: absolute;
+    top: 12px; right: 12px;
+    display: flex; gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .note-card:hover .note-actions { opacity: 1; }
+  .note-action-btn {
+    width: 28px; height: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+    color: var(--muted);
+  }
+  .note-action-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    width: 100%;
+    max-width: 500px;
+    animation: modalIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .modal-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .modal-input:focus { border-color: var(--accent); }
+  .modal-textarea {
+    resize: vertical;
+    min-height: 140px;
+    line-height: 1.6;
+  }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+  .btn-secondary {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--border-active); color: var(--text); }
+  .btn-save {
+    padding: 10px 24px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-save:hover { box-shadow: 0 4px 20px rgba(139,92,246,0.4); }
+
+  /* Spinner */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    animation: toastIn 0.3s ease;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.success { border-color: rgba(16,185,129,0.4); }
+  .toast.error { border-color: rgba(239,68,68,0.4); }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .auth-card { padding: 32px 24px; }
+    .sidebar { transform: translateX(-100%); }
+    .main { margin-left: 0; padding: 20px; }
+    .stats-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.3); border-radius: 3px; }
+
+  /* Profile section */
+  .profile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    max-width: 500px;
+  }
+  .profile-avatar-lg {
+    width: 72px; height: 72px;
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+  .profile-field { margin-bottom: 20px; }
+  .profile-field label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+  .profile-field p { font-size: 15px; font-weight: 500; }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(139,92,246,0.15);
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* Sections toggle */
+  .dash-section { display: none; }
+  .dash-section.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ AUTH PAGE ═══════════════════════ -->
+<div id="auth-page" class="page active">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-icon">🔐</div>
+      <div class="logo-text">Nexa<span>Vault</span></div>
+    </div>
+
+    <h1 class="auth-title" id="auth-title">Welcome back</h1>
+    <p class="auth-sub" id="auth-sub">Sign in to continue to your dashboard</p>
+
+    <div class="auth-tabs">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <div id="auth-alert" class="alert"></div>
+
+    <div id="login-form">
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" id="login-email" type="email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="login-password" type="password" placeholder="••••••••" />
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="handleLogin()">Sign In</button>
+    </div>
+
+    <div id="signup-form" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Full name</label>
+        <input class="form-input" id="signup-name" type="text" placeholder="Jane Smith" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" id="signup-email" type="email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="signup-password" type="password" placeholder="Min. 6 characters" />
+      </div>
+      <button class="btn-primary" id="signup-btn" onclick="handleSignup()">Create Account</button>
+    </div>
+
+    <div class="divider">or continue with</div>
+    <div style="text-align:center; color: var(--muted); font-size:13px;">
+      Demo: use any email + password (6+ chars) to register
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ DASHBOARD ═══════════════════════ -->
+<div id="dashboard-page" class="page">
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🔐</div>
+        <div class="logo-text">Nexa<span style="color:var(--accent)">Vault</span></div>
+      </div>
+
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item active" id="nav-home" onclick="showSection('home')">
+        <span class="nav-icon">🏠</span> Dashboard
+      </a>
+      <a class="nav-item" id="nav-notes" onclick="showSection('notes')">
+        <span class="nav-icon">📝</span> My Notes
+      </a>
+      <a class="nav-item" id="nav-profile" onclick="showSection('profile')">
+        <span class="nav-icon">👤</span> Profile
+      </a>
+
+      <div style="margin-top:16px" class="nav-section-label">System</div>
+      <a class="nav-item">
+        <span class="nav-icon">⚙️</span> Settings
+      </a>
+      <a class="nav-item">
+        <span class="nav-icon">🔒</span> Security
+      </a>
+
+      <div class="sidebar-bottom">
+        <div class="user-card" onclick="showSection('profile')">
+          <div class="avatar" id="sidebar-avatar"></div>
+          <div class="user-info">
+            <div class="user-name" id="sidebar-name"></div>
+            <div class="user-email" id="sidebar-email"></div>
+          </div>
+          <button class="logout-btn" onclick="event.stopPropagation(); handleLogout()" title="Logout">↩</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- HOME SECTION -->
+      <div class="dash-section active" id="section-home">
+        <div class="topbar">
+          <div>
+            <div class="page-title">Dashboard 👋</div>
+            <div class="page-sub" id="welcome-msg">Welcome back!</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div style="font-size:12px;color:var(--muted)" id="current-time"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-value" id="stat-notes">0</div>
+            <div class="stat-label">Total Notes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="stat-users">1</div>
+            <div class="stat-label">Total Users</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" id="stat-days">0</div>
+            <div class="stat-label">Days as Member</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Recent Notes</div>
+          <button class="btn-add" onclick="openNoteModal()">+ New Note</button>
+        </div>
+        <div class="notes-grid" id="home-notes-grid"></div>
+      </div>
+
+      <!-- NOTES SECTION -->
+      <div class="dash-section" id="section-notes">
+        <div class="topbar">
+          <div>
+            <div class="page-title">My Notes 📝</div>
+            <div class="page-sub">All your notes in one place</div>
+          </div>
+          <button class="btn-add" onclick="openNoteModal()">+ New Note</button>
+        </div>
+        <div class="notes-grid" id="all-notes-grid"></div>
+      </div>
+
+      <!-- PROFILE SECTION -->
+      <div class="dash-section" id="section-profile">
+        <div class="topbar">
+          <div>
+            <div class="page-title">Profile 👤</div>
+            <div class="page-sub">Your account information</div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-avatar-lg" id="profile-avatar-lg"></div>
+          <div class="profile-field">
+            <label>Full Name</label>
+            <p id="profile-name-text">—</p>
+          </div>
+          <div class="profile-field">
+            <label>Email Address</label>
+            <p id="profile-email-text">—</p>
+          </div>
+          <div class="profile-field">
+            <label>Member Since</label>
+            <p id="profile-since-text">—</p>
+          </div>
+          <div class="profile-field">
+            <label>Account Status</label>
+            <span class="badge">✓ Active</span>
+          </div>
+          <button class="btn-primary" style="margin-top:8px" onclick="handleLogout()">Sign Out</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════════ NOTE MODAL ═══════════════════════ -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">New Note</div>
+    <input class="modal-input" id="note-title-input" placeholder="Note title..." />
+    <textarea class="modal-input modal-textarea" id="note-content-input" placeholder="Write your note here..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeNoteModal()">Cancel</button>
+      <button class="btn-save" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────
+const API = 'http://localhost:5000/api';
+
+// ── State ─────────────────────────────────────────────────────
+let currentUser = null;
+let authToken = localStorage.getItem('nx_token');
+let editingNoteId = null;
+let allNotes = [];
+
+// ── Init ──────────────────────────────────────────────────────
+window.addEventListener('load', async () => {
+  updateClock();
+  setInterval(updateClock, 60000);
+
+  if (authToken) {
+    await loadUser();
+  }
+});
+
+function updateClock() {
+  const el = document.getElementById('current-time');
+  if (el) {
+    el.textContent = new Date().toLocaleString('en-US', { weekday:'short', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+}
+
+// ── Auth Tab ──────────────────────────────────────────────────
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('tab-login').classList.toggle('active', isLogin);
+  document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+  document.getElementById('login-form').style.display = isLogin ? 'block' : 'none';
+  document.getElementById('signup-form').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('auth-title').textContent = isLogin ? 'Welcome back' : 'Create account';
+  document.getElementById('auth-sub').textContent = isLogin ? 'Sign in to continue to your dashboard' : 'Join NexaVault today — it\'s free';
+  clearAlert();
+}
+
+function showAlert(msg, type='error') {
+  const el = document.getElementById('auth-alert');
+  el.textContent = msg;
+  el.className = `alert ${type}`;
+}
+function clearAlert() {
+  const el = document.getElementById('auth-alert');
+  el.className = 'alert';
+  el.textContent = '';
+}
+
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  if (loading) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Please wait...';
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = btnId === 'login-btn' ? 'Sign In' : 'Create Account';
+  }
+}
+
+// ── API Calls ─────────────────────────────────────────────────
+async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+  const res = await fetch(API + path, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+
+// ── Login ─────────────────────────────────────────────────────
+async function handleLogin() {
+  clearAlert();
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) return showAlert('Please fill in all fields');
+
+  setLoading('login-btn', true);
+  try {
+    const data = await api('/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+    authToken = data.token;
+    localStorage.setItem('nx_token', authToken);
+    currentUser = data.user;
+    enterDashboard();
+  } catch (e) {
+    showAlert(e.message);
+  } finally {
+    setLoading('login-btn', false);
+  }
+}
+
+// ── Signup ────────────────────────────────────────────────────
+async function handleSignup() {
+  clearAlert();
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  if (!name || !email || !password) return showAlert('Please fill in all fields');
+
+  setLoading('signup-btn', true);
+  try {
+    const data = await api('/signup', { method: 'POST', body: JSON.stringify({ name, email, password }) });
+    authToken = data.token;
+    localStorage.setItem('nx_token', authToken);
+    currentUser = data.user;
+    enterDashboard();
+    toast('Account created! Welcome 🎉', 'success');
+  } catch (e) {
+    showAlert(e.message);
+  } finally {
+    setLoading('signup-btn', false);
+  }
+}
+
+async function loadUser() {
+  try {
+    currentUser = await api('/me');
+    enterDashboard();
+  } catch {
+    localStorage.removeItem('nx_token');
+    authToken = null;
+  }
+}
+
+// ── Dashboard ─────────────────────────────────────────────────
+function enterDashboard() {
+  document.getElementById('auth-page').classList.remove('active');
+  document.getElementById('dashboard-page').classList.add('active');
+
+  const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+  const color = currentUser.avatar_color || '#6366f1';
+
+  // Sidebar
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-avatar').style.background = color;
+  document.getElementById('sidebar-name').textContent = currentUser.name;
+  document.getElementById('sidebar-email').textContent = currentUser.email;
+
+  // Welcome
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('welcome-msg').textContent = `${greeting}, ${currentUser.name.split(' ')[0]}!`;
+
+  // Profile
+  document.getElementById('profile-avatar-lg').textContent = initials;
+  document.getElementById('profile-avatar-lg').style.background = color;
+  document.getElementById('profile-name-text').textContent = currentUser.name;
+  document.getElementById('profile-email-text').textContent = currentUser.email;
+
+  loadStats();
+  loadNotes();
+}
+
+async function loadStats() {
+  try {
+    const stats = await api('/stats');
+    document.getElementById('stat-notes').textContent = stats.total_notes;
+    document.getElementById('stat-users').textContent = stats.total_users;
+    const since = new Date(stats.member_since);
+    const days = Math.floor((Date.now() - since.getTime()) / 86400000);
+    document.getElementById('stat-days').textContent = days;
+    document.getElementById('profile-since-text').textContent = since.toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+  } catch {}
+}
+
+async function loadNotes() {
+  try {
+    allNotes = await api('/notes');
+    renderNotes();
+  } catch {}
+}
+
+function renderNotes() {
+  const homeGrid = document.getElementById('home-notes-grid');
+  const allGrid = document.getElementById('all-notes-grid');
+  const recent = allNotes.slice(0, 6);
+
+  homeGrid.innerHTML = renderNoteCards(recent);
+  allGrid.innerHTML = renderNoteCards(allNotes);
+}
+
+function renderNoteCards(notes) {
+  if (!notes.length) {
+    return `<div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <p>No notes yet. Create your first one!</p>
+    </div>`;
+  }
+  return notes.map(n => `
+    <div class="note-card" onclick="editNote(${n.id})">
+      <div class="note-actions">
+        <button class="note-action-btn" onclick="event.stopPropagation(); deleteNote(${n.id})" title="Delete">🗑</button>
+      </div>
+      <div class="note-title">${escHtml(n.title)}</div>
+      <div class="note-content">${escHtml(n.content || '')}</div>
+      <div class="note-date">${formatDate(n.updated_at)}</div>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+
+// ── Notes CRUD ────────────────────────────────────────────────
+function openNoteModal(note = null) {
+  editingNoteId = note ? note.id : null;
+  document.getElementById('modal-title').textContent = note ? 'Edit Note' : 'New Note';
+  document.getElementById('note-title-input').value = note ? note.title : '';
+  document.getElementById('note-content-input').value = note ? (note.content || '') : '';
+  document.getElementById('note-modal').classList.add('open');
+  document.getElementById('note-title-input').focus();
+}
+function closeNoteModal() {
+  document.getElementById('note-modal').classList.remove('open');
+  editingNoteId = null;
+}
+
+async function saveNote() {
+  const title = document.getElementById('note-title-input').value.trim() || 'Untitled';
+  const content = document.getElementById('note-content-input').value;
+
+  try {
+    if (editingNoteId) {
+      await api(`/notes/${editingNoteId}`, { method: 'PUT', body: JSON.stringify({ title, content }) });
+      toast('Note updated ✓', 'success');
+    } else {
+      await api('/notes', { method: 'POST', body: JSON.stringify({ title, content }) });
+      toast('Note saved ✓', 'success');
+    }
+    closeNoteModal();
+    await loadNotes();
+    await loadStats();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+function editNote(id) {
+  const note = allNotes.find(n => n.id === id);
+  if (note) openNoteModal(note);
+}
+
+async function deleteNote(id) {
+  if (!confirm('Delete this note?')) return;
+  try {
+    await api(`/notes/${id}`, { method: 'DELETE' });
+    allNotes = allNotes.filter(n => n.id !== id);
+    renderNotes();
+    loadStats();
+    toast('Note deleted', 'success');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+// ── Logout ────────────────────────────────────────────────────
+async function handleLogout() {
+  try { await api('/logout', { method: 'POST' }); } catch {}
+  localStorage.removeItem('nx_token');
+  authToken = null;
+  currentUser = null;
+  document.getElementById('dashboard-page').classList.remove('active');
+  document.getElementById('auth-page').classList.add('active');
+  switchTab('login');
+}
+
+// ── Nav ───────────────────────────────────────────────────────
+function showSection(name) {
+  document.querySelectorAll('.dash-section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById(`section-${name}`).classList.add('active');
+  document.getElementById(`nav-${name}`)?.classList.add('active');
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const tc = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span> ${msg}`;
+  tc.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ── Keyboard ──────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeNoteModal();
+  if (e.key === 'Enter' && document.getElementById('auth-page').classList.contains('active')) {
+    const isLogin = document.getElementById('tab-login').classList.contains('active');
+    isLogin ? handleLogin() : handleSignup();
+  }
+});
+
+document.getElementById('note-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeNoteModal();
+});
+</script>
+</body>
+</html>
